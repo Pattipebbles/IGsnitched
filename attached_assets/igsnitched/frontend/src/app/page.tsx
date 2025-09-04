@@ -1,1 +1,0 @@
-export default function Home() { return <h1>IGsnitched by Jodi Braswell</h1> }
