@@ -1,6 +1,7 @@
 // Global variables
 let authToken = localStorage.getItem('auth_token');
 let currentUser = null;
+let userTier = 'free'; // track user subscription tier
 
 // DOM elements
 const loginBtn = document.getElementById('login-btn');

@@ -15,7 +15,8 @@ class User(Base):
     username = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     is_active = Column(Boolean, default=True)
-    is_premium = Column(Boolean, default=False)
+    subscription_tier = Column(String, default="free")  # free, basic, pro
+    is_premium = Column(Boolean, default=False)  # Keep for backward compatibility
     stripe_customer_id = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -85,6 +86,7 @@ class Subscription(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     stripe_subscription_id = Column(String, unique=True, nullable=False)
+    subscription_tier = Column(String, default="free")  # free, basic, pro
     status = Column(String, nullable=False)  # active, canceled, past_due, etc.
     current_period_start = Column(DateTime(timezone=True), nullable=True)
     current_period_end = Column(DateTime(timezone=True), nullable=True)
@@ -93,3 +95,41 @@ class Subscription(Base):
     
     # Relationships
     user = relationship("User")
+
+# New models for Pro tier analytics
+class UserInterest(Base):
+    __tablename__ = "user_interests"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(Integer, ForeignKey("tracked_accounts.id"), nullable=False)
+    interest_category = Column(String, nullable=False)  # fashion, sports, tech, etc.
+    confidence_score = Column(Integer, default=0)  # 0-100
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    # Relationships
+    account = relationship("TrackedAccount")
+
+class HashtagAnalysis(Base):
+    __tablename__ = "hashtag_analysis"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(Integer, ForeignKey("tracked_accounts.id"), nullable=False)
+    hashtag = Column(String, nullable=False)
+    frequency = Column(Integer, default=1)
+    last_seen = Column(DateTime(timezone=True), server_default=func.now())
+    
+    # Relationships
+    account = relationship("TrackedAccount")
+
+class ActivityPattern(Base):
+    __tablename__ = "activity_patterns"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(Integer, ForeignKey("tracked_accounts.id"), nullable=False)
+    hour_of_day = Column(Integer, nullable=False)  # 0-23
+    day_of_week = Column(Integer, nullable=False)  # 0-6 (Monday=0)
+    activity_count = Column(Integer, default=1)
+    last_updated = Column(DateTime(timezone=True), server_default=func.now())
+    
+    # Relationships
+    account = relationship("TrackedAccount")

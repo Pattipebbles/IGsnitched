@@ -51,21 +51,41 @@ class SubscriptionResponse(BaseModel):
 
 # PayPal plan configurations
 PAYPAL_PLANS = {
-    "monthly": {
-        "name": "IGsnitched Monthly Premium",
-        "description": "Monthly subscription to IGsnitched premium features",
+    "basic_monthly": {
+        "name": "IGsnitched Basic Plan",
+        "description": "Monthly subscription with RecentFollow-style features",
         "amount": "9.99",
         "currency": "USD",
         "interval": "Month",
-        "interval_count": 1
+        "interval_count": 1,
+        "tier": "basic"
     },
-    "yearly": {
-        "name": "IGsnitched Yearly Premium", 
-        "description": "Yearly subscription to IGsnitched premium features",
+    "basic_yearly": {
+        "name": "IGsnitched Basic Plan - Yearly", 
+        "description": "Yearly subscription with RecentFollow-style features (2 months free)",
         "amount": "99.99",
         "currency": "USD",
         "interval": "Year",
-        "interval_count": 1
+        "interval_count": 1,
+        "tier": "basic"
+    },
+    "pro_monthly": {
+        "name": "IGsnitched Pro Plan",
+        "description": "Monthly subscription with advanced Snoopreport-style analytics",
+        "amount": "12.99",
+        "currency": "USD",
+        "interval": "Month",
+        "interval_count": 1,
+        "tier": "pro"
+    },
+    "pro_yearly": {
+        "name": "IGsnitched Pro Plan - Yearly",
+        "description": "Yearly subscription with advanced analytics (2 months free)",
+        "amount": "129.99",
+        "currency": "USD",
+        "interval": "Year", 
+        "interval_count": 1,
+        "tier": "pro"
     }
 }
 
@@ -316,9 +336,12 @@ async def execute_agreement(
             )
             db.add(db_subscription)
             
-            # Upgrade user to premium
-            current_user.is_premium = True
-            db.commit()
+            # Upgrade user based on plan tier
+            plan_config = PAYPAL_PLANS.get(payment_request.plan_type)
+            if plan_config:
+                current_user.subscription_tier = plan_config.get("tier", "basic")
+                current_user.is_premium = True
+                db.commit()
             
             logger.info(f"User {current_user.id} subscribed to premium via PayPal agreement {billing_agreement.id}")
             
@@ -414,26 +437,76 @@ async def paypal_webhook(request: Request, db: Session = Depends(get_db)):
 
 @router.get("/plans")
 async def get_payment_plans():
-    """Get available payment plans"""
+    """Get available payment plans for three-tier system"""
     return {
-        "plans": [
-            {
-                "id": "monthly",
-                "name": PAYPAL_PLANS["monthly"]["name"],
-                "description": PAYPAL_PLANS["monthly"]["description"],
-                "amount": PAYPAL_PLANS["monthly"]["amount"],
-                "currency": PAYPAL_PLANS["monthly"]["currency"],
-                "interval": "monthly"
-            },
-            {
-                "id": "yearly", 
-                "name": PAYPAL_PLANS["yearly"]["name"],
-                "description": PAYPAL_PLANS["yearly"]["description"],
-                "amount": PAYPAL_PLANS["yearly"]["amount"],
-                "currency": PAYPAL_PLANS["yearly"]["currency"],
-                "interval": "yearly"
-            }
-        ]
+        "free": {
+            "name": "Free Plan",
+            "price": "$0",
+            "description": "Basic tracking with blurred results",
+            "features": [
+                "Basic Instagram tracking",
+                "Blurred results (teaser mode)",
+                "Limited searches per day",
+                "View basic follower counts"
+            ]
+        },
+        "basic": {
+            "name": "Basic Plan",
+            "price": "$9.99/month",
+            "description": "Full RecentFollow-style features",
+            "features": [
+                "✅ Real-time follower tracking",
+                "✅ Recent follows/unfollows chronologically",
+                "✅ Anonymous monitoring",
+                "✅ Red flag alerts for suspicious patterns",
+                "✅ Unlimited searches",
+                "✅ Email notifications",
+                "✅ Clear, unblurred results"
+            ],
+            "plans": [
+                {
+                    "id": "basic_monthly",
+                    "name": PAYPAL_PLANS["basic_monthly"]["name"],
+                    "amount": PAYPAL_PLANS["basic_monthly"]["amount"],
+                    "interval": "monthly"
+                },
+                {
+                    "id": "basic_yearly",
+                    "name": PAYPAL_PLANS["basic_yearly"]["name"],
+                    "amount": PAYPAL_PLANS["basic_yearly"]["amount"],
+                    "interval": "yearly"
+                }
+            ]
+        },
+        "pro": {
+            "name": "Pro Plan",
+            "price": "$12.99/month",
+            "description": "Advanced Snoopreport-style analytics",
+            "features": [
+                "✅ Everything in Basic Plan",
+                "✅ AI-driven summary analytics",
+                "✅ Interest analysis from liked content",
+                "✅ Location insights from geotagged posts",
+                "✅ Hashtag intelligence and trending topics",
+                "✅ Activity pattern analysis (heatmaps)",
+                "✅ Weekly/monthly detailed reports",
+                "✅ Comprehensive tracking of likes, follows, comments"
+            ],
+            "plans": [
+                {
+                    "id": "pro_monthly",
+                    "name": PAYPAL_PLANS["pro_monthly"]["name"],
+                    "amount": PAYPAL_PLANS["pro_monthly"]["amount"],
+                    "interval": "monthly"
+                },
+                {
+                    "id": "pro_yearly",
+                    "name": PAYPAL_PLANS["pro_yearly"]["name"],
+                    "amount": PAYPAL_PLANS["pro_yearly"]["amount"],
+                    "interval": "yearly"
+                }
+            ]
+        }
     }
 
 @router.post("/billing/test")

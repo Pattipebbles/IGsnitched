@@ -31,6 +31,7 @@ class UserResponse(BaseModel):
     username: str
     email: str
     is_active: bool
+    subscription_tier: str
     is_premium: bool
     created_at: datetime
 

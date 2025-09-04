@@ -137,7 +137,99 @@ def get_account_activities(
         Activity.account_id == account_id
     ).order_by(Activity.created_at.desc()).limit(limit).all()
     
-    return activities
+    # Apply tier-based restrictions
+    if current_user.subscription_tier == "free":
+        # Free tier: return activities but mark them as blurred
+        return [{**activity.__dict__, "blurred": True} for activity in activities[:5]]  # Limit to 5
+    elif current_user.subscription_tier == "basic":
+        # Basic tier: full access to RecentFollow-style features
+        return activities
+    else:
+        # Pro tier: enhanced activities with additional data
+        return activities
+
+# Basic tier features (RecentFollow.com style)
+@router.get("/recent-follows/{instagram_username}")
+def get_recent_follows(
+    instagram_username: str,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+    limit: int = 50
+):
+    """Get recent follows for an Instagram account (Basic tier feature)"""
+    if current_user.subscription_tier == "free":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This feature requires Basic or Pro subscription"
+        )
+    
+    # Simulate RecentFollow.com functionality
+    recent_follows = simulate_recent_follows(instagram_username, limit)
+    
+    return {
+        "instagram_username": instagram_username,
+        "recent_follows": recent_follows,
+        "total_count": len(recent_follows),
+        "last_updated": datetime.utcnow(),
+        "tier_features": {
+            "anonymous_tracking": True,
+            "real_time_updates": current_user.subscription_tier in ["basic", "pro"],
+            "red_flag_alerts": current_user.subscription_tier in ["basic", "pro"],
+            "unlimited_searches": current_user.subscription_tier in ["basic", "pro"]
+        }
+    }
+
+@router.get("/follower-alerts/{instagram_username}")
+def get_follower_alerts(
+    instagram_username: str,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """Get red flag alerts for suspicious follower patterns (Basic tier feature)"""
+    if current_user.subscription_tier == "free":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This feature requires Basic or Pro subscription"
+        )
+    
+    # Simulate red flag detection
+    alerts = simulate_red_flag_alerts(instagram_username)
+    
+    return {
+        "instagram_username": instagram_username,
+        "alerts": alerts,
+        "risk_level": "medium" if len(alerts) > 2 else "low",
+        "last_checked": datetime.utcnow()
+    }
+
+def simulate_recent_follows(username: str, limit: int = 50):
+    """Simulate recent follows data like RecentFollow.com"""
+    sample_follows = [
+        {"username": "travel_blogger_mike", "followed_at": "2024-01-15T10:30:00Z", "mutual_friends": 3},
+        {"username": "fitness_anna_2024", "followed_at": "2024-01-15T09:15:00Z", "mutual_friends": 1},
+        {"username": "tech_entrepreneur", "followed_at": "2024-01-15T08:45:00Z", "mutual_friends": 0},
+        {"username": "photography_sarah", "followed_at": "2024-01-14T22:20:00Z", "mutual_friends": 5},
+        {"username": "food_lover_john", "followed_at": "2024-01-14T19:30:00Z", "mutual_friends": 2},
+    ]
+    return sample_follows[:limit]
+
+def simulate_red_flag_alerts(username: str):
+    """Simulate red flag alerts for suspicious patterns"""
+    alerts = [
+        {
+            "type": "rapid_following",
+            "message": "Followed 15 accounts in the last hour",
+            "severity": "medium",
+            "detected_at": "2024-01-15T11:00:00Z"
+        },
+        {
+            "type": "bot_pattern",
+            "message": "Multiple follows from accounts with similar naming patterns",
+            "severity": "low",
+            "detected_at": "2024-01-15T10:45:00Z"
+        }
+    ]
+    return alerts
 
 @router.post("/simulate")
 def simulate_activity(

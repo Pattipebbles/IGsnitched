@@ -109,27 +109,59 @@
                         </form>
                     </div>
 
-                    <div class="action-card">
-                        <h3>🚀 Upgrade to Premium</h3>
-                        <p><strong>Brad Mode Unlocked:</strong> Advanced tracking, detailed analytics, and priority support</p>
-                        <ul style="margin: 1rem 0; text-align: left;">
-                            <li>✅ Real-time follower tracking</li>
-                            <li>✅ Detailed unfollow reports</li>
-                            <li>✅ Growth analytics & insights</li>
-                            <li>✅ Multiple account monitoring</li>
-                            <li>✅ Email notifications</li>
-                        </ul>
-                        <div class="pricing">
-                            <button class="plan-btn" data-plan="monthly">
-                                <strong>Monthly</strong><br>
-                                $9.99/month<br>
-                                <small>Pay with PayPal</small>
-                            </button>
-                            <button class="plan-btn" data-plan="yearly" style="background: #ff6b6b;">
-                                <strong>Yearly - Save 17%</strong><br>
-                                $99.99/year<br>
-                                <small>Best Value!</small>
-                            </button>
+                    <!-- Pricing Tiers -->
+                    <div class="pricing-tiers">
+                        <h3>🚀 Choose Your Plan</h3>
+                        
+                        <!-- Free Tier -->
+                        <div class="pricing-card free">
+                            <h4>Free</h4>
+                            <div class="price">$0<span>/month</span></div>
+                            <ul>
+                                <li>Basic Instagram tracking</li>
+                                <li>⚠️ Results are blurred (teaser mode)</li>
+                                <li>Limited searches per day</li>
+                                <li>View basic follower counts</li>
+                            </ul>
+                            <button class="plan-btn free-btn" disabled>Current Plan</button>
+                        </div>
+                        
+                        <!-- Basic Tier -->
+                        <div class="pricing-card basic">
+                            <h4>Basic</h4>
+                            <div class="price">$9.99<span>/month</span></div>
+                            <ul>
+                                <li>✅ Real-time follower tracking</li>
+                                <li>✅ Recent follows/unfollows chronologically</li>
+                                <li>✅ Anonymous monitoring</li>
+                                <li>✅ Red flag alerts for suspicious patterns</li>
+                                <li>✅ Unlimited searches</li>
+                                <li>✅ Clear, unblurred results</li>
+                            </ul>
+                            <div class="pricing-buttons">
+                                <button class="plan-btn" data-plan="basic_monthly">Monthly $9.99</button>
+                                <button class="plan-btn" data-plan="basic_yearly">Yearly $99.99</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Pro Tier -->
+                        <div class="pricing-card pro popular">
+                            <div class="popular-badge">Most Popular</div>
+                            <h4>Pro</h4>
+                            <div class="price">$12.99<span>/month</span></div>
+                            <ul>
+                                <li>✅ Everything in Basic Plan</li>
+                                <li>✅ AI-driven summary analytics</li>
+                                <li>✅ Interest analysis from liked content</li>
+                                <li>✅ Location insights from geotagged posts</li>
+                                <li>✅ Hashtag intelligence</li>
+                                <li>✅ Activity pattern analysis (heatmaps)</li>
+                                <li>✅ Weekly/monthly detailed reports</li>
+                            </ul>
+                            <div class="pricing-buttons">
+                                <button class="plan-btn pro-btn" data-plan="pro_monthly">Monthly $12.99</button>
+                                <button class="plan-btn pro-btn" data-plan="pro_yearly">Yearly $129.99</button>
+                            </div>
                         </div>
                     </div>
                 </div>

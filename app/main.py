@@ -19,7 +19,7 @@ from contextlib import asynccontextmanager
 from app.database import engine, Base, get_db
 # Also import from db.py as required by checklist
 from app.db import engine as db_engine, Base as db_Base, get_db as db_get_db
-from app.routers import auth, tracking, payments, reports
+from app.routers import auth, tracking, payments, reports, analytics
 from app.config import settings
 
 # Configure logging
@@ -61,6 +61,7 @@ app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(tracking.router, prefix="/api/tracking", tags=["tracking"])
 app.include_router(payments.router, prefix="/api/payments", tags=["payments"])
 app.include_router(reports.router, prefix="/api/reports", tags=["reports"])
+app.include_router(analytics.router, prefix="/api/analytics", tags=["analytics"])
 
 # Static files
 app.mount("/static", StaticFiles(directory="static"), name="static")
