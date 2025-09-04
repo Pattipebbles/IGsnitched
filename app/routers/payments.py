@@ -510,6 +510,33 @@ async def get_payment_plans():
         }
     }
 
+@router.post("/create-pro-plan")
+async def create_paypal_pro_plan():
+    """Create PayPal Pro plan ($12.99/month) via API"""
+    try:
+        pro_plan = create_paypal_plan("pro_monthly")
+        if pro_plan:
+            return {
+                "success": True,
+                "plan_id": pro_plan.id,
+                "plan_name": "IGsnitched Pro Plan",
+                "amount": "$12.99/month",
+                "message": "Pro plan created successfully",
+                "next_step": "Use this plan_id to create subscriptions"
+            }
+        else:
+            return {
+                "success": False,
+                "message": "Failed to create Pro plan"
+            }
+    except Exception as e:
+        logger.error(f"Error creating Pro plan: {e}")
+        return {
+            "success": False,
+            "error": str(e),
+            "message": "Pro plan creation failed"
+        }
+
 @router.post("/billing/test")
 async def test_paypal_connection():
     """Test PayPal connection - adapting from Stripe test requirement"""
