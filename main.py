@@ -70,6 +70,13 @@ async def home():
         html_content = file.read()
     return HTMLResponse(content=html_content)
 
+@app.get("/legal", response_class=HTMLResponse)
+async def legal():
+    """Serve the legal/terms page"""
+    with open("templates/legal.html", "r") as file:
+        html_content = file.read()
+    return HTMLResponse(content=html_content)
+
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "service": "IGsnitched API"}

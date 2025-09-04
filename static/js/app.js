@@ -62,6 +62,16 @@ function setupEventListeners() {
             closeModals();
         }
     });
+
+    // Prevent form submission if modal is not visible
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        const modal = form.closest('.modal');
+        if (modal && modal.style.display === 'none') {
+            e.preventDefault();
+            return false;
+        }
+    });
 }
 
 // Modal functions
@@ -85,13 +95,13 @@ async function handleLogin(e) {
     const password = document.getElementById('login-password').value;
 
     try {
-        const response = await fetch('/api/auth/login', {
+        const response = await fetch('/api/auth/token', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
             body: new URLSearchParams({
-                username: email,
+                username: email.includes('@') ? email : email,
                 password: password
             })
         });
@@ -121,7 +131,7 @@ async function handleRegister(e) {
     const password = document.getElementById('register-password').value;
 
     try {
-        const response = await fetch('/api/auth/register', {
+        const response = await fetch('/api/auth/signup', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -212,14 +222,14 @@ async function handleTrackInstagram(e) {
     try {
         showNotification('Starting to track @' + username + '...', 'info');
         
-        const response = await fetch('/api/tracking/add', {
+        const response = await fetch('/api/tracking/accounts', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${authToken}`
             },
             body: JSON.stringify({
-                username: username
+                instagram_username: username
             })
         });
 
