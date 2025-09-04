@@ -1,0 +1,90 @@
+IGsnitched — please complete Task 1 end-to-end in this Repl.
+
+Goal:
+
+Set a working DATABASE_URL for my Supabase Postgres
+
+Verify a Python test prints 1
+
+Install deps
+
+Create a minimal tracker script and run it once against a public IG account
+
+Project quick brief:
+
+SaaS that tracks public Instagram accounts for new follows/unfollows.
+
+Tech: Python 3, SQLAlchemy, Instaloader, Supabase Postgres.
+
+For now just prove connectivity and a single run; we’ll build UI later.
+
+Database (use exactly):
+
+Host: db.acytfhjmomesjlffvor.supabase.co
+
+User: postgres
+
+DB: postgres
+
+Port: 5432
+
+Password: Jb93095487! (note the !)
+
+Secrets to set (please create in Replit “Secrets”):
+
+DATABASE_URL = postgresql+psycopg2://postgres:Jb93095487%21@db.acytfhjmomesjlffvor.supabase.co:5432/postgres?sslmode=require
+(The ! is URL-encoded as %21.)
+
+If DNS/IPv4 issues occur, switch to the Transaction Pooler host from Supabase and port 6543, and update DATABASE_URL accordingly:
+postgresql+psycopg2://postgres:<ENCODED_PASS>@<POOLER_HOST>:6543/postgres?sslmode=require
+
+Do this step-by-step (and stop after each until I confirm):
+
+Step 1 — Verify DB connection
+
+In Shell:
+
+python -m pip install --upgrade pip
+
+pip install sqlalchemy psycopg2-binary
+
+Run a Python one-liner that prints 1:
+
+python - <<'PY'
+import os, sqlalchemy as sa
+e = sa.create_engine(os.environ["DATABASE_URL"])
+print(e.connect().exec_driver_sql("select 1").scalar())
+PY
+
+
+Expected: 1. If not, fix DATABASE_URL (host/port/sslmode) and rerun.
+
+Step 2 — Install remaining deps
+pip install instaloader python-dotenv requests
+
+Step 3 — Create track_ig.py
+Write a Python script that:
+
+Reads DATABASE_URL, connects with SQLAlchemy
+
+Creates minimal tables if not exist:
+
+ig_accounts(id serial pk, username text unique)
+
+ig_follow_edges(account_id int, who text, kind text check (kind in ('following','followers')), primary key(account_id, who, kind))
+
+ig_follow_events(id serial pk, account_id int, event text, who text, created_at timestamptz default now())
+
+Uses Instaloader (no login) to fetch followers for a public username, compares with stored edges, inserts events (gained_follower/lost_follower), updates edges.
+
+CLI: python track_ig.py <username> [--followers-only|--following-only]
+
+Step 4 — First run
+Execute:
+
+python track_ig.py instagram --followers-only
+
+
+Print a short summary like: now=123 +X -Y and ensure no DB errors.
+
+If any step fails, show the smallest fix (don’t rewrite the plan). Ask me for the pooler host only if DNS fails on the direct host.
