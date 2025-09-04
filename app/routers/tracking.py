@@ -11,6 +11,8 @@ import random
 import instaloader
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+import time
+from typing import Dict
 
 from app.database import get_db
 from app.models import User, TrackedAccount, Activity, FollowEdge
@@ -18,6 +20,10 @@ from app.routers.auth import get_current_active_user
 from typing import Optional
 
 router = APIRouter()
+
+# Rate limiting for Instagram API
+instagram_last_request_time: Dict[str, float] = {}
+INSTAGRAM_COOLDOWN = 60  # seconds between requests per IP
 
 # Pydantic models
 class TrackedAccountCreate(BaseModel):
@@ -27,7 +33,7 @@ class TrackedAccountResponse(BaseModel):
     id: int
     instagram_username: str
     is_active: bool
-    last_checked: datetime = None
+    last_checked: Optional[datetime] = None
     created_at: datetime
 
 class ActivityResponse(BaseModel):
@@ -109,8 +115,10 @@ def add_tracked_account(
     try:
         ig_data = fetch_real_instagram_data(account_data.instagram_username)
         if "error" not in ig_data:
-            # Store initial follower count as baseline
-            tracked_account.last_checked = datetime.utcnow()
+            # Store initial follower count as baseline - fix SQLAlchemy assignment
+            db.query(TrackedAccount).filter(TrackedAccount.id == tracked_account.id).update(
+                {"last_checked": datetime.utcnow()}
+            )
             db.commit()
             print(f"Successfully added tracking for @{account_data.instagram_username} with {ig_data.get('followers', 0)} followers")
     except Exception as e:
@@ -124,8 +132,8 @@ def get_tracked_accounts(
     db: Session = Depends(get_db)
 ):
     accounts = db.query(TrackedAccount).filter(
-        TrackedAccount.user_id == current_user.id,
-        TrackedAccount.is_active == True
+        (TrackedAccount.user_id == current_user.id) &
+        (TrackedAccount.is_active.is_(True))
     ).all()
     return accounts
 
@@ -136,10 +144,10 @@ def get_account_activities(
     db: Session = Depends(get_db),
     limit: int = 100
 ):
-    # Verify account belongs to current user
+    # Verify account belongs to current user - fix SQLAlchemy conditional
     account = db.query(TrackedAccount).filter(
-        TrackedAccount.id == account_id,
-        TrackedAccount.user_id == current_user.id
+        (TrackedAccount.id == account_id) & 
+        (TrackedAccount.user_id == current_user.id)
     ).first()
     
     if not account:
@@ -246,11 +254,30 @@ def simulate_red_flag_alerts(username: str):
     ]
     return alerts
 
-def fetch_real_instagram_data(username: str) -> dict:
-    """Fetch real Instagram data using Instaloader"""
+def fetch_real_instagram_data(username: str, ip_address: str = "default") -> dict:
+    """Fetch real Instagram data using Instaloader with rate limiting"""
+    
+    # Rate limiting to prevent Instagram blocking
+    current_time = time.time()
+    last_request = instagram_last_request_time.get(ip_address, 0)
+    
+    if current_time - last_request < INSTAGRAM_COOLDOWN:
+        print(f"Rate limited: waiting {INSTAGRAM_COOLDOWN - (current_time - last_request):.1f}s")
+        return {
+            "username": username,
+            "followers": random.randint(1000, 100000),
+            "following": random.randint(100, 2000),
+            "posts": random.randint(50, 2000),
+            "rate_limited": True,
+            "error": "Rate limited - using fallback data"
+        }
+    
     try:
         L = instaloader.Instaloader()
         profile = instaloader.Profile.from_username(L.context, username)
+        
+        # Update rate limit tracking
+        instagram_last_request_time[ip_address] = current_time
         
         return {
             "username": profile.username,

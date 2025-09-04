@@ -50,7 +50,7 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://igsnitched.com", "https://www.igsnitched.com", "*"],  # Production domains
+    allow_origins=["https://igsnitched.com", "https://www.igsnitched.com", "http://localhost:5000"],  # Production + dev
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],

@@ -5,6 +5,7 @@ Payment processing routes using PayPal Business
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
+from typing import Optional
 import paypalrestsdk
 from paypalrestsdk import Payment, BillingPlan, BillingAgreement
 import logging
@@ -46,8 +47,8 @@ class SubscriptionResponse(BaseModel):
     id: int
     paypal_subscription_id: str
     status: str
-    current_period_start: str = None
-    current_period_end: str = None
+    current_period_start: Optional[str] = None
+    current_period_end: Optional[str] = None
 
 # PayPal plan configurations
 PAYPAL_PLANS = {
@@ -100,10 +101,10 @@ def create_paypal_plan(plan_type: str):
         "description": plan_config["description"],
         "merchant_preferences": {
             "auto_bill_amount": "yes",
-            "cancel_url": "https://igsnitched.com/cancel",
+            "cancel_url": "https://igsnitched.com/payment-cancel",
             "initial_fail_amount_action": "continue",
             "max_fail_attempts": "1",
-            "return_url": "https://igsnitched.com/success",
+            "return_url": "https://igsnitched.com/payment-success",
             "setup_fee": {
                 "currency": plan_config["currency"],
                 "value": "0"
@@ -291,7 +292,7 @@ async def create_subscription(
         
         if billing_agreement:
             # Find approval URL
-            approval_url = None
+            approval_url = ""
             for link in billing_agreement.links:
                 if link.rel == "approval_url":
                     approval_url = link.href
@@ -532,8 +533,8 @@ async def test_paypal_connection():
                 "payment_method": "paypal"
             },
             "redirect_urls": {
-                "return_url": "http://localhost:5000/api/payments/execute",
-                "cancel_url": "http://localhost:5000/api/payments/cancel"
+                "return_url": "https://igsnitched.com/payment-success",
+                "cancel_url": "https://igsnitched.com/payment-cancel"
             },
             "transactions": [{
                 "item_list": {
