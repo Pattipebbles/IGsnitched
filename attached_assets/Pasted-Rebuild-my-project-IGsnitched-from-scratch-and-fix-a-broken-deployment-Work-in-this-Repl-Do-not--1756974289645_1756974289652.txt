@@ -1,0 +1,144 @@
+Rebuild my project “IGsnitched” from scratch and fix a broken deployment. Work in this Repl. Do not guess silently—if any secret/env value is missing, STOP and ask me for it. Follow these steps exactly and confirm each section in your final report.
+
+Clean state & project structure
+
+Create a minimal FastAPI backend in /app with:
+
+app/main.py (FastAPI app)
+
+app/db.py (SQLAlchemy engine/session)
+
+app/models.py, app/schemas.py, app/routers/* (users, reports, billing)
+
+alembic/ with env.py and versions/
+
+Root files:
+
+requirements.txt
+
+alembic.ini
+
+.replit and replit.nix (if needed)
+
+.env.example (no secrets, just keys)
+
+Dependencies (pin stable versions)
+Write these into requirements.txt and install:
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+alembic
+pydantic
+python-dotenv
+httpx
+stripe
+apscheduler
+
+Environment variables (use .env and Replit Secrets)
+Create .env.example with these keys (no values):
+
+APP_ENV=dev
+
+DATABASE_URL=postgresql+psycopg2://USER:PASSWORD@HOST:PORT/DBNAME
+
+STRIPE_SECRET_KEY=
+
+STRIPE_WEBHOOK_SECRET=
+
+JWT_SECRET=
+
+IG_TRACKER_MODE=simulated
+
+ORIGINS=https://igsnitched.com,https://www.igsnitched.com
+,*
+Then add matching entries in Replit “Secrets”. If DATABASE_URL isn’t provided, ask me whether to use Railway Postgres or Supabase. Prefer Railway Postgres if I say so.
+
+Database hookup (prefer Railway Postgres)
+
+If I confirm Railway, create/connect a Railway Postgres and set DATABASE_URL.
+
+If I confirm Supabase, set DATABASE_URL to the Supabase pooled connection string.
+
+Implement SQLAlchemy engine in app/db.py with pool_pre_ping=True.
+
+Generate Alembic env.py binding to the models’ metadata.
+
+Create initial migration: alembic revision --autogenerate -m "init"
+
+Apply migrations: alembic upgrade head
+
+Provide the exact DB URL host and DB name you used (mask password).
+
+Basic API and health checks
+
+Add GET / → {"ok": true, "app": "IGsnitched"}
+
+Add GET /api/dbcheck → runs SELECT 1 via engine and returns result
+
+Add GET /api/version → returns git SHA (or “replit”) and dependency versions
+
+Start server on 0.0.0.0:8000 (uvicorn app.main:app --host 0.0.0.0 --port 8000)
+
+Expose the live URL and test all three endpoints. Paste responses in the report.
+
+Stripe test-mode wiring
+
+Add POST /webhooks/stripe endpoint verifying STRIPE_WEBHOOK_SECRET.
+
+Add simple /api/billing/test endpoint that creates a $1 test PaymentIntent (confirm=false) using STRIPE_SECRET_KEY to validate key works. Do NOT charge anyone.
+
+Return the PI id in JSON. Paste that id in the report.
+
+CORS & security basics
+
+Enable CORS for ORIGINS from env.
+
+Add a simple JWT utility using JWT_SECRET (no full auth system now; just stub a sign/verify pair used by /api/version to demonstrate).
+
+Do NOT log secrets.
+
+Runbook & scripts
+
+Add “start.sh” that: loads .env → runs alembic upgrade head → starts uvicorn.
+
+Add “makefile” or “tasks.py” with common tasks: install, migrate, start, test.
+
+Document all commands in README.md (setup, env, migrate, run, webhook test).
+
+Verification checklist (must pass)
+
+/ returns ok:true
+
+/api/dbcheck returns 1
+
+/api/version returns versions + SHA (or “replit”)
+
+/api/billing/test returns a Stripe PaymentIntent id (test mode)
+
+Alembic history shows “init” at head
+
+.env.example is present and accurate
+
+Replit Secrets are populated (no plaintext secrets in repo)
+
+Provide the public URL of the running app
+
+Final report (post as a single summary)
+Include:
+
+Which DB (Railway or Supabase) and the exact DATABASE_URL format you used (mask credentials)
+
+Confirmed env keys present
+
+Migration output (short)
+
+Health check outputs (exact JSON)
+
+Stripe test PaymentIntent id
+
+Live URL(s) to test
+
+Any unresolved TODOs or questions
+
+If anything fails, STOP and show me the failing command output. Do not proceed until I confirm.
