@@ -351,12 +351,17 @@
                     hostedButtonId: "3K6AFEHE5EVFN",
                 }).render("#paypal-container-basic");
 
-                // Pro Plan PayPal Button ($12.99/month) 
-                // Note: You need to create a separate hosted button ID in PayPal for Pro plan
-                // For now, using Basic button - replace with actual Pro button ID
+                // Pro Plan PayPal Button ($12.99/month)
+                // Using a separate button for Pro plan - you'll need to create this in PayPal Business account
+                // Go to paypal.com/buttons and create a subscription button for $12.99/month
                 paypal.HostedButtons({
-                    hostedButtonId: "3K6AFEHE5EVFN",  // TODO: Replace with Pro plan button ID
-                }).render("#paypal-container-pro");
+                    hostedButtonId: "PRO_BUTTON_ID_PLACEHOLDER",  // Replace with actual Pro plan button ID
+                }).render("#paypal-container-pro").catch(function(err) {
+                    console.log("Pro plan button not configured yet:", err);
+                    // Show manual PayPal link as fallback
+                    document.getElementById("paypal-container-pro").innerHTML = 
+                        '<a href="https://www.paypal.com/subscribe?business=your-paypal-email&currency_code=USD&amount=12.99&item_name=IGsnitched%20Pro%20Plan&t3=M&p3=1&src=1" class="paypal-btn">Subscribe to Pro Plan - $12.99/month</a>';
+                });
             }
         });
 
