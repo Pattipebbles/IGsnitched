@@ -435,3 +435,71 @@ async def get_payment_plans():
             }
         ]
     }
+
+@router.post("/billing/test")
+async def test_paypal_connection():
+    """Test PayPal connection - adapting from Stripe test requirement"""
+    try:
+        # Instead of creating a PaymentIntent, we'll verify PayPal SDK connection
+        # This simulates the Stripe test but for PayPal
+        import paypalrestsdk
+        from app.config import settings
+        
+        # Configure PayPal SDK (in test/sandbox mode)
+        paypalrestsdk.configure({
+            "mode": "sandbox",  # or "live" for production
+            "client_id": settings.paypal_client_id,
+            "client_secret": settings.paypal_client_secret
+        })
+        
+        # Create a test payment (not charged, just for connection verification)
+        payment = paypalrestsdk.Payment({
+            "intent": "authorize",  # authorize instead of sale (no charge)
+            "payer": {
+                "payment_method": "paypal"
+            },
+            "redirect_urls": {
+                "return_url": "http://localhost:5000/api/payments/execute",
+                "cancel_url": "http://localhost:5000/api/payments/cancel"
+            },
+            "transactions": [{
+                "item_list": {
+                    "items": [{
+                        "name": "IGsnitched Test",
+                        "sku": "test",
+                        "price": "1.00",
+                        "currency": "USD",
+                        "quantity": 1
+                    }]
+                },
+                "amount": {
+                    "total": "1.00",
+                    "currency": "USD"
+                },
+                "description": "Test payment for PayPal integration"
+            }]
+        })
+        
+        if payment.create():
+            logger.info("PayPal test payment created successfully")
+            return {
+                "ok": True, 
+                "payment_id": payment.id,
+                "service": "paypal",
+                "message": "PayPal connection test successful"
+            }
+        else:
+            logger.error(f"PayPal payment creation failed: {payment.error}")
+            return {
+                "ok": False,
+                "error": payment.error,
+                "message": "PayPal connection test failed"
+            }
+            
+    except Exception as e:
+        logger.error(f"PayPal test connection failed: {e}")
+        return {
+            "ok": False,
+            "error": str(e),
+            "message": "PayPal SDK connection failed"
+        }
