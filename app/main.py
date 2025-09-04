@@ -67,10 +67,6 @@ app.include_router(analytics.router, prefix="/api/analytics", tags=["analytics"]
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Health check endpoints (required by deployment checklist)
-@app.get("/")
-async def root():
-    """Root health check endpoint"""
-    return {"ok": True, "app": "IGsnitched"}
 
 @app.get("/api/dbcheck")
 async def database_check():
