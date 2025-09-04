@@ -6,6 +6,7 @@
     <title>IGsnitched - Pricing Plans</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://www.paypal.com/sdk/js?client-id=BAA-ImpjB_GbWp88Etpi_WBaz7J4aYD4Wmi4Etqy-O1LTmGox89olkcs8OcjJZlfJm_-TuMv-C244DRp28&components=hosted-buttons&enable-funding=venmo&currency=USD"></script>
     <style>
         .navbar {
             position: fixed;
@@ -241,9 +242,7 @@
                 <li><i class="fas fa-check"></i> Email notifications</li>
                 <li><i class="fas fa-check"></i> Clear, unblurred results</li>
             </ul>
-            <button class="paypal-btn" onclick="redirectToPayPal('basic_monthly')">
-                <i class="fab fa-paypal"></i> Subscribe with PayPal
-            </button>
+            <div id="paypal-container-basic" class="paypal-button-container"></div>
         </div>
 
         <!-- Pro Plan -->
@@ -261,9 +260,7 @@
                 <li><i class="fas fa-file-alt"></i> Weekly/monthly detailed reports</li>
                 <li><i class="fas fa-search-plus"></i> Comprehensive tracking of likes, follows, comments</li>
             </ul>
-            <button class="paypal-btn" onclick="redirectToPayPal('pro_monthly')">
-                <i class="fab fa-paypal"></i> Subscribe with PayPal
-            </button>
+            <div id="paypal-container-pro" class="paypal-button-container"></div>
         </div>
     </div>
 
@@ -346,10 +343,21 @@
             document.getElementById('register-modal').style.display = 'block';
         }
 
-        function redirectToPayPal(planId) {
-            // Redirect to PayPal subscription
-            window.location.href = `/api/payments/create-subscription/${planId}`;
-        }
+        // Initialize PayPal buttons when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Basic Plan PayPal Button ($9.99/month)
+            if (window.paypal) {
+                paypal.HostedButtons({
+                    hostedButtonId: "3K6AFEHE5EVFN",
+                }).render("#paypal-container-basic");
+
+                // Pro Plan PayPal Button - using same button for now ($12.99/month)
+                // You'll need to create a separate hosted button in PayPal for the Pro plan
+                paypal.HostedButtons({
+                    hostedButtonId: "3K6AFEHE5EVFN", 
+                }).render("#paypal-container-pro");
+            }
+        });
     </script>
 </body>
 </html>
