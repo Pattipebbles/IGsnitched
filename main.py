@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from sqlalchemy import text
 import os
 import logging
 from contextlib import asynccontextmanager
@@ -26,9 +27,9 @@ async def lifespan(app: FastAPI):
     """Application lifespan events"""
     logger.info("Starting IGsnitched API...")
     
-    # Skip database initialization to avoid connection issues on startup
-    # Use /api/dbcheck endpoint to test database and Alembic for migrations
-    logger.info("Application started - database initialization skipped")
+    # Create database tables now that connection is working
+    Base.metadata.create_all(bind=engine)
+    logger.info("Database tables created/verified successfully")
     
     yield
     
@@ -45,9 +46,9 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Configure for production
+    allow_origins=["https://igsnitched.com", "https://www.igsnitched.com", "*"],  # Production domains
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -58,9 +59,16 @@ app.include_router(payments.router, prefix="/api/payments", tags=["payments"])
 app.include_router(reports.router, prefix="/api/reports", tags=["reports"])
 
 # Health check endpoints
-@app.get("/")
+@app.get("/api")
 async def root():
     return {"message": "IGsnitched API is running", "status": "healthy"}
+
+@app.get("/", response_class=HTMLResponse)
+async def home():
+    """Serve the main frontend page"""
+    with open("templates/index.html", "r") as file:
+        html_content = file.read()
+    return HTMLResponse(content=html_content)
 
 @app.get("/health")
 async def health_check():
@@ -71,7 +79,7 @@ async def database_check(db = Depends(get_db)):
     """Check database connectivity"""
     try:
         # Simple query to test connection
-        result = db.execute("SELECT 1").scalar()
+        result = db.execute(text("SELECT 1")).scalar()
         return {
             "status": "success",
             "message": "Database connection successful",

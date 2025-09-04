@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     
     # App settings
     app_name: str = "IGsnitched"
-    debug: bool = True
+    debug: bool = False  # Set to False for production
     
     class Config:
         env_file = ".env"
