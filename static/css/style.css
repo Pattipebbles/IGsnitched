@@ -18,13 +18,14 @@ body {
 
 /* Navigation */
 .navbar {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     padding: 1rem 0;
     position: fixed;
     width: 100%;
     top: 0;
-    z-index: 100;
+    z-index: 1000;
 }
 
 .nav-container {
@@ -73,6 +74,7 @@ body {
     min-height: 100vh;
     display: flex;
     align-items: center;
+    margin-top: 80px; /* Account for fixed navbar */
     justify-content: center;
     text-align: center;
     color: white;
@@ -520,4 +522,58 @@ body {
     .action-card form {
         flex-direction: column;
     }
+}
+/* Anonymous search results */
+.blurred-result {
+    position: relative;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-top: 2rem;
+}
+
+.blurred-result .result-content {
+    filter: blur(3px);
+    user-select: none;
+    pointer-events: none;
+}
+
+.blur-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.upgrade-prompt {
+    text-align: center;
+}
+
+.upgrade-prompt h4 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.loading {
+    text-align: center;
+    padding: 2rem;
+    font-size: 1.1rem;
+    color: #667eea;
+}
+
+.error {
+    text-align: center;
+    padding: 2rem;
+    color: #d32f2f;
+    background: rgba(255, 0, 0, 0.1);
+    border-radius: 10px;
+    margin-top: 1rem;
 }

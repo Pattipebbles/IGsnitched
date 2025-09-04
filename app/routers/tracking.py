@@ -12,6 +12,7 @@ import random
 from app.database import get_db
 from app.models import User, TrackedAccount, Activity, FollowEdge
 from app.routers.auth import get_current_active_user
+from typing import Optional
 
 router = APIRouter()
 
@@ -230,6 +231,27 @@ def simulate_red_flag_alerts(username: str):
         }
     ]
     return alerts
+
+# Anonymous search endpoint (no authentication required)
+@router.get("/anonymous-search/{username}")
+async def anonymous_search(username: str):
+    """Search Instagram username without authentication - shows blurred results"""
+    
+    # Simulate search results for demonstration
+    fake_results = {
+        "username": username,
+        "followers": random.randint(500, 50000),
+        "following": random.randint(200, 2000),
+        "posts": random.randint(50, 1500),
+        "recent_activity": f"{random.randint(5, 50)} new interactions",
+        "changes": f"{random.randint(1, 10)} follower changes this week",
+        "engagement_rate": f"{random.randint(2, 8)}.{random.randint(1, 9)}%",
+        "last_active": "2 hours ago",
+        "blurred": True,  # Always blurred for anonymous users
+        "message": "Upgrade to see detailed, unblurred results"
+    }
+    
+    return fake_results
 
 @router.post("/simulate")
 def simulate_activity(

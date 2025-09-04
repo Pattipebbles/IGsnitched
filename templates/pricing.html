@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IGsnitched - Pricing Plans</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 0;
+        }
+        
+        .pricing-hero {
+            margin-top: 100px;
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .pricing-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .pricing-card.popular {
+            border: 2px solid #4CAF50;
+            transform: scale(1.05);
+        }
+        
+        .popular-badge {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .plan-interval {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        
+        .feature-list li {
+            padding: 0.5rem 0;
+            color: #333;
+        }
+        
+        .feature-list li i {
+            color: #4CAF50;
+            margin-right: 0.5rem;
+        }
+        
+        .paypal-btn {
+            background: #0070ba;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .paypal-btn:hover {
+            background: #005ea6;
+            transform: translateY(-2px);
+        }
+        
+        .free-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .free-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .anonymous-search {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem 2rem;
+            margin: 2rem auto;
+            max-width: 600px;
+            border-radius: 20px;
+            text-align: center;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        
+        .search-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">
+                    <h2>IGsnitched</h2>
+                </div>
+                <div class="nav-links">
+                    <a href="/">Home</a>
+                    <a href="/pricing">Pricing</a>
+                    <button id="login-btn" class="btn-secondary">Login</button>
+                    <button id="register-btn" class="btn-primary">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="pricing-hero">
+        <h1>Choose Your Plan</h1>
+        <p>Get the Instagram insights you need to track follower activity</p>
+    </section>
+
+    <section class="anonymous-search">
+        <h2>Try It Free - No Signup Required!</h2>
+        <p>Search any Instagram username and see blurred preview results</p>
+        <form class="search-form" id="anonymous-search-form">
+            <input type="text" class="search-input" id="search-username" placeholder="Enter Instagram username (e.g., @username)" required>
+            <button type="submit" class="search-btn">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+        <div id="search-results" style="margin-top: 2rem;"></div>
+    </section>
+
+    <div class="pricing-grid">
+        <!-- Free Plan -->
+        <div class="pricing-card">
+            <div class="plan-name">Free Plan</div>
+            <div class="plan-price">$0</div>
+            <div class="plan-interval">Forever</div>
+            <ul class="feature-list">
+                <li><i class="fas fa-check"></i> Basic Instagram tracking</li>
+                <li><i class="fas fa-blur"></i> Blurred results (preview mode)</li>
+                <li><i class="fas fa-clock"></i> Limited searches per day</li>
+                <li><i class="fas fa-eye"></i> View basic follower counts</li>
+            </ul>
+            <button class="free-btn" onclick="startFreeTrial()">
+                <i class="fas fa-play"></i> Start Free
+            </button>
+        </div>
+
+        <!-- Basic Plan -->
+        <div class="pricing-card popular">
+            <div class="popular-badge">Most Popular</div>
+            <div class="plan-name">Basic Plan</div>
+            <div class="plan-price">$9.99</div>
+            <div class="plan-interval">per month</div>
+            <ul class="feature-list">
+                <li><i class="fas fa-check"></i> Real-time follower tracking</li>
+                <li><i class="fas fa-check"></i> Recent follows/unfollows chronologically</li>
+                <li><i class="fas fa-check"></i> Anonymous monitoring</li>
+                <li><i class="fas fa-check"></i> Red flag alerts for suspicious patterns</li>
+                <li><i class="fas fa-check"></i> Unlimited searches</li>
+                <li><i class="fas fa-check"></i> Email notifications</li>
+                <li><i class="fas fa-check"></i> Clear, unblurred results</li>
+            </ul>
+            <button class="paypal-btn" onclick="redirectToPayPal('basic_monthly')">
+                <i class="fab fa-paypal"></i> Subscribe with PayPal
+            </button>
+        </div>
+
+        <!-- Pro Plan -->
+        <div class="pricing-card">
+            <div class="plan-name">Pro Plan</div>
+            <div class="plan-price">$12.99</div>
+            <div class="plan-interval">per month</div>
+            <ul class="feature-list">
+                <li><i class="fas fa-check"></i> Everything in Basic Plan</li>
+                <li><i class="fas fa-brain"></i> AI-driven summary analytics</li>
+                <li><i class="fas fa-heart"></i> Interest analysis from liked content</li>
+                <li><i class="fas fa-map-marker"></i> Location insights from geotagged posts</li>
+                <li><i class="fas fa-hashtag"></i> Hashtag intelligence and trending topics</li>
+                <li><i class="fas fa-chart-line"></i> Activity pattern analysis (heatmaps)</li>
+                <li><i class="fas fa-file-alt"></i> Weekly/monthly detailed reports</li>
+                <li><i class="fas fa-search-plus"></i> Comprehensive tracking of likes, follows, comments</li>
+            </ul>
+            <button class="paypal-btn" onclick="redirectToPayPal('pro_monthly')">
+                <i class="fab fa-paypal"></i> Subscribe with PayPal
+            </button>
+        </div>
+    </div>
+
+    <!-- Login/Register Modals -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Login to IGsnitched</h2>
+            <form id="login-form">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+            <p>Don't have an account? <a href="#" id="show-register">Sign up</a></p>
+        </div>
+    </div>
+
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Sign Up for IGsnitched</h2>
+            <form id="register-form">
+                <input type="text" id="register-username" placeholder="Username" required>
+                <input type="email" id="register-email" placeholder="Email" required>
+                <input type="password" id="register-password" placeholder="Password" required>
+                <button type="submit">Sign Up</button>
+            </form>
+            <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        // Anonymous search functionality
+        document.getElementById('anonymous-search-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('search-username').value.replace('@', '');
+            await performAnonymousSearch(username);
+        });
+
+        async function performAnonymousSearch(username) {
+            const resultsDiv = document.getElementById('search-results');
+            resultsDiv.innerHTML = '<div class="loading">Searching...</div>';
+            
+            try {
+                const response = await fetch(`/api/tracking/anonymous-search/${username}`);
+                const data = await response.json();
+                
+                resultsDiv.innerHTML = `
+                    <div class="search-result blurred-result">
+                        <h3>Results for @${username}</h3>
+                        <div class="result-content">
+                            <p>👥 Followers: ${data.followers || '1,234'}</p>
+                            <p>📈 Recent Activity: ${data.recent_activity || '15 new interactions'}</p>
+                            <p>🔍 Follower Changes: ${data.changes || 'See detailed tracking'}</p>
+                        </div>
+                        <div class="blur-overlay">
+                            <div class="upgrade-prompt">
+                                <h4>🔒 Upgrade to see clear results!</h4>
+                                <p>Choose Basic ($9.99/month) or Pro ($12.99/month)</p>
+                                <button onclick="scrollToPricing()" class="upgrade-btn">View Plans</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        <p>Error searching for @${username}. Try a different username.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function scrollToPricing() {
+            document.querySelector('.pricing-grid').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function startFreeTrial() {
+            document.getElementById('register-modal').style.display = 'block';
+        }
+
+        function redirectToPayPal(planId) {
+            // Redirect to PayPal subscription
+            window.location.href = `/api/payments/create-subscription/${planId}`;
+        }
+    </script>
+</body>
+</html>

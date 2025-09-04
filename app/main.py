@@ -136,6 +136,13 @@ async def home():
         html_content = file.read()
     return HTMLResponse(content=html_content)
 
+@app.get("/pricing", response_class=HTMLResponse, include_in_schema=False)
+async def pricing():
+    """Serve the pricing page"""
+    with open("templates/pricing.html", "r") as file:
+        html_content = file.read()
+    return HTMLResponse(content=html_content)
+
 @app.get("/legal", response_class=HTMLResponse, include_in_schema=False)
 async def legal():
     """Serve the legal/terms page"""
