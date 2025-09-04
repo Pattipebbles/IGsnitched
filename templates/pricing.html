@@ -351,13 +351,17 @@
                     hostedButtonId: "3K6AFEHE5EVFN",
                 }).render("#paypal-container-basic");
 
-                // Pro Plan PayPal Button - using same button for now ($12.99/month)
-                // You'll need to create a separate hosted button in PayPal for the Pro plan
+                // Pro Plan PayPal Button ($12.99/month) 
+                // Note: You need to create a separate hosted button ID in PayPal for Pro plan
+                // For now, using Basic button - replace with actual Pro button ID
                 paypal.HostedButtons({
-                    hostedButtonId: "3K6AFEHE5EVFN", 
+                    hostedButtonId: "3K6AFEHE5EVFN",  // TODO: Replace with Pro plan button ID
                 }).render("#paypal-container-pro");
             }
         });
+
+        // Add note about creating Pro plan button
+        console.log("NOTE: To complete Pro plan integration, create a separate PayPal hosted button for $12.99/month and replace the button ID in the Pro plan section");
     </script>
 </body>
 </html>

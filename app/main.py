@@ -143,6 +143,20 @@ async def pricing():
         html_content = file.read()
     return HTMLResponse(content=html_content)
 
+@app.get("/payment-success", response_class=HTMLResponse, include_in_schema=False)
+async def payment_success():
+    """Serve the payment success page"""
+    with open("templates/payment-success.html", "r") as file:
+        html_content = file.read()
+    return HTMLResponse(content=html_content)
+
+@app.get("/payment-cancel", response_class=HTMLResponse, include_in_schema=False)
+async def payment_cancel():
+    """Serve the payment cancel page"""
+    with open("templates/payment-cancel.html", "r") as file:
+        html_content = file.read()
+    return HTMLResponse(content=html_content)
+
 @app.get("/legal", response_class=HTMLResponse, include_in_schema=False)
 async def legal():
     """Serve the legal/terms page"""

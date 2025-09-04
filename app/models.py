@@ -85,9 +85,10 @@ class Subscription(Base):
     
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    stripe_subscription_id = Column(String, unique=True, nullable=False)
+    stripe_subscription_id = Column(String, unique=True, nullable=True)
+    paypal_subscription_id = Column(String, unique=True, nullable=True)
     subscription_tier = Column(String, default="free")  # free, basic, pro
-    status = Column(String, nullable=False)  # active, canceled, past_due, etc.
+    status = Column(String, nullable=False)  # active, canceled, past_due, expired
     current_period_start = Column(DateTime(timezone=True), nullable=True)
     current_period_end = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

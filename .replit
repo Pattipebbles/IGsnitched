@@ -43,7 +43,7 @@ waitForPort = 5000
 
 [nix]
 channel = "stable-25_05"
-packages = ["libxcrypt", "unzip", "postgresql"]
+packages = ["libxcrypt", "postgresql", "unzip"]
 
 [[ports]]
 localPort = 5000
